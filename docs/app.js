@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const modes = { vocab: "Từ vựng", read: "Đọc hiểu", typing: "Luyện gõ", cloze: "Điền từ", flash: "Flashcard", quiz: "Trắc nghiệm", listen: "Luyện nghe", book: "Trang sách" };
+const modes = { vocab: "Từ vựng", read: "Đọc hiểu", typing: "Luyện gõ", cloze: "Điền từ", flash: "Flashcard", quiz: "Trắc nghiệm", review: "Ôn từ", listen: "Luyện nghe", book: "Trang sách" };
 const units = [];
 const lessons = [];
 let unit;
@@ -283,19 +283,35 @@ function readPassage(practice, cloze = false) {
 function renderReading() {
   const practice = activePractice();
   const choices = shuffled(practice.choices);
-  $("content").innerHTML = `<section class="panel">
-    <h2>Đọc hiểu</h2><p class="muted">Bài đọc bổ trợ theo chủ đề. Bấm vào từ được gạch chân để tra nghĩa.</p>
+  $("content").innerHTML = `<section class="panel" id="book-reader">
+    <h2>Đọc hiểu trong giáo trình</h2>
+    <p class="muted">Xem nguyên văn các phần điền từ, đọc tài liệu và đọc đoạn ngắn theo trang sách.</p>
+    <div class="controls source-controls"><button type="button" id="source-prev" aria-label="Trang trước">←</button>
+      <label class="sr-only" for="source-page">Trang đọc</label><select id="source-page"></select>
+      <button type="button" id="source-next" aria-label="Trang sau">→</button><a class="button" id="source-original" target="_blank" rel="noopener">Mở PDF ↗</a>
+      <a class="button" href="${path(state.lesson, "quiz")}">Làm câu hỏi theo sách →</a></div>
+    <div class="source-language-grid">
+      <figure class="scan-sheet"><img id="source-page-image" width="1193" height="1654" decoding="async" alt=""><figcaption id="source-page-caption"></figcaption></figure>
+      <div class="translation-pane" id="source-transcript"><h3>Đọc Trung–Việt</h3>
+        <p class="muted">Văn bản nhận dạng có thể sai, nhất là phần chữ dọc và hình. Đối chiếu với bản scan khi cần.</p>
+        <div class="controls"><button type="button" id="source-translate">Dịch bên cạnh</button><a class="button" id="source-google" target="_blank" rel="noopener noreferrer">Mở Google Dịch ↗</a></div>
+        <p id="source-translate-status" role="status"></p>
+        <div id="source-translation" class="scan-transcript" lang="vi" hidden></div>
+        <details class="ocr-details"><summary>Chữ phồn thể để sao chép</summary><div class="scan-transcript" id="source-ocr" lang="zh-Hant-TW"></div></details>
+      </div>
+    </div>
+    </section><details class="panel supplemental-reading">
+    <summary>Đọc và tra từ bài bổ trợ</summary>
     <article class="reading-paper" lang="zh-Hant-TW"><h3>${esc(practice.title)}</h3><p>${readPassage(practice)}</p></article>
     <div id="reading-gloss" class="reading-gloss" aria-live="polite"></div>
     <div class="reading-vocab"><strong>Từ trong bài đọc</strong><ul>${practice.readingWords.map((word, index) =>
       `<li><button type="button" data-reading-word="${index}" lang="zh-Hant-TW">${esc(word.zh)}</button></li>`).join("")}</ul></div>
-    </section>
-    <section class="panel"><h2>Kiểm tra đọc hiểu</h2><p lang="zh-Hant-TW">${esc(practice.question)}</p>
+    <h3>Kiểm tra bài bổ trợ</h3><p lang="zh-Hant-TW">${esc(practice.question)}</p>
       <form id="reading-quiz"><fieldset class="choice-set"><legend class="sr-only">Chọn câu trả lời</legend>
         ${choices.map((choice, index) => `<label lang="zh-Hant-TW"><input type="radio" name="reading-answer" value="${index}" required> <span>${esc(choice)}</span></label>`).join("")}
       </fieldset><button class="primary">Kiểm tra</button> <span id="reading-result" role="status"></span></form>
-      <a class="source-link" href="${path(state.lesson, "book")}">Mở bài tập đọc trong giáo trình →</a>
-    </section>`;
+    </details>`;
+  renderSourceReading();
   $("content").querySelectorAll("[data-reading-word]").forEach((button) => {
     button.onclick = () => {
       const word = practice.readingWords[Number(button.dataset.readingWord)];
@@ -318,6 +334,8 @@ function renderTyping() {
   let index = 0;
   let correct = 0;
   let checked = false;
+  let auto = stored("b2-typing-auto", false);
+  let lastCorrect = "";
   function showWord(focus = false) {
     const word = words[index];
     if (!word) {
@@ -330,17 +348,38 @@ function renderTyping() {
     $("content").innerHTML = `<section class="panel">
       <div class="section-head"><h2>Luyện gõ chữ phồn thể</h2><span class="muted">Từ ${index + 1} / ${words.length}</span></div>
       <p class="muted">Dùng bộ gõ tiếng Trung phồn thể và nhập chữ Hán theo nghĩa tiếng Việt.</p><p class="typing-prompt">${esc(word.vi)}</p>
+      <label class="typing-auto"><input type="checkbox" id="typing-auto" ${auto ? "checked" : ""}> Tự chuyển khi gõ đúng</label>
       <form id="typing-form"><label for="typing-input">Chữ Hán phồn thể</label>
         <input id="typing-input" class="filter-input typing-input" lang="zh-Hant-TW" autocomplete="off" spellcheck="false" required>
         <div class="controls"><button id="typing-check" class="primary">Kiểm tra</button><button type="button" id="typing-hint">Hiện pinyin</button><button type="button" id="typing-next">Bỏ qua →</button></div>
-        <p class="exercise-feedback" id="typing-feedback" role="status"></p><p id="typing-pinyin" class="pinyin" hidden>${esc(word.py)}</p>
+        <p class="exercise-feedback" id="typing-feedback" role="status">${lastCorrect ? `Đúng: <span lang="zh-Hant-TW">${esc(lastCorrect)}</span>` : ""}</p><p id="typing-pinyin" class="pinyin" hidden>${esc(word.py)}</p>
       </form></section>`;
     $("typing-hint").onclick = () => { $("typing-pinyin").hidden = false; $("typing-input").focus(); };
-    $("typing-next").onclick = () => { index++; showWord(true); };
+    $("typing-next").onclick = () => { lastCorrect = ""; index++; showWord(true); };
     let composing = false;
     const input = $("typing-input");
+    const matches = () => input.value.normalize("NFC").trim().replace(/\s+/gu, "") === word.zh;
+    function advanceWhenCorrect() {
+      if (!auto || composing || checked || !matches()) return;
+      checked = true;
+      correct++;
+      lastCorrect = word.zh;
+      index++;
+      showWord(true);
+    }
+    $("typing-auto").onchange = (event) => {
+      auto = event.target.checked;
+      persist("b2-typing-auto", auto);
+      advanceWhenCorrect();
+    };
     input.addEventListener("compositionstart", () => { composing = true; });
-    input.addEventListener("compositionend", () => { composing = false; });
+    input.addEventListener("compositionend", () => {
+      composing = false;
+      queueMicrotask(advanceWhenCorrect);
+    });
+    input.addEventListener("input", (event) => {
+      if (!event.isComposing) advanceWhenCorrect();
+    });
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.isComposing || composing || event.keyCode === 229)) event.preventDefault();
     });
@@ -348,8 +387,7 @@ function renderTyping() {
       event.preventDefault();
       if (composing || checked) return;
       checked = true;
-      const answer = input.value.normalize("NFC").trim().replace(/\s+/gu, "");
-      const matched = answer === word.zh;
+      const matched = matches();
       if (matched) correct++;
       $("typing-feedback").innerHTML = matched ? "Đúng!" : `Đáp án <strong lang="zh-Hant-TW">${esc(word.zh)}</strong> · ${esc(word.py)}`;
       input.readOnly = true;
@@ -376,8 +414,8 @@ function renderCloze() {
     ${sentences.length ? `<h2>Hoàn thành câu</h2><p class="muted">Chọn từ đúng cho mỗi câu.</p><div class="cloze-questions">
       ${sentences.map((entry, index) => `<fieldset class="cloze-row sentence-row" id="sentence-row-${index}"><legend>Câu ${index + 1}</legend><p lang="zh-Hant-TW">${esc(entry.prompt)}</p><div class="choice-set cloze-choices">${options(entry.choices, "sentence-" + index)}</div><small class="cloze-feedback"></small></fieldset>`).join("")}
     </div>` : ""}
-    <h2>Điền từ vào đoạn văn</h2>
-    <p class="muted">Đọc cả đoạn rồi chọn một trong bốn đáp án A–D cho mỗi ô.</p>
+    <h2>Điền từ vào đoạn văn bổ trợ</h2>
+    <p class="muted">Đọc cả đoạn rồi chọn một trong bốn đáp án A–D cho mỗi ô. <a class="source-link inline-source" href="${path(state.lesson, "quiz")}">Làm đề gốc theo số câu trong sách →</a></p>
     <article class="reading-paper" lang="zh-Hant-TW"><h3>${esc(practice.title)}</h3><p>${readPassage(practice, true)}</p></article>
     <div class="cloze-questions">
     ${formChoices.map((choices, index) => `<fieldset class="cloze-row" id="cloze-row-${index + 1}"><legend>Ô ${index + 1}</legend><div class="choice-set cloze-choices">
@@ -439,7 +477,7 @@ function renderCloze() {
   };
 }
 
-const renderers = { vocab: renderVocab, read: renderReading, typing: renderTyping, cloze: renderCloze, flash: renderFlash, quiz: renderQuiz, listen: renderListen, book: renderBook };
+const renderers = { vocab: renderVocab, read: renderReading, typing: renderTyping, cloze: renderCloze, flash: renderFlash, quiz: renderTextbookQuiz, review: renderQuiz, listen: renderListen, book: renderBook };
 function render() { renderers[state.mode](); }
 
 function toggleMenu(open) {
@@ -449,6 +487,7 @@ function toggleMenu(open) {
 }
 
 $("menu").onclick = () => toggleMenu($("menu").getAttribute("aria-expanded") !== "true");
+setupTranslationBar();
 $("materials").onclick = () => $("material-dialog").showModal();
 $("content").onclick = (event) => {
   const button = event.target.closest("button");

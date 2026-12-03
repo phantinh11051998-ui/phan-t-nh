@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="lessons.js"></script>
 <script defer src="practice.js"></script>
+<script defer src="textbook-data.js"></script>
+<script defer src="textbook.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -23,6 +25,14 @@
 <nav id="chapters" aria-label="Mục lục giáo trình"></nav>
 </aside>
 <main id="main">
+<form class="translate-bar" id="translate-form">
+<label for="translate-text">Tra từ Trung–Việt</label>
+<div class="translate-controls">
+<select id="translate-direction" aria-label="Chiều dịch"><option value="zh-vi">Phồn thể → Việt</option><option value="vi-zh">Việt → Phồn thể</option></select>
+<input class="filter-input" id="translate-text" type="search" placeholder="Nhập từ hoặc dán câu" required>
+<button type="submit">Google Dịch ↗</button>
+</div>
+</form>
 <nav class="crumb" aria-label="Vị trí hiện tại"><span>Giáo trình B2</span><span aria-hidden="true">/</span><span id="crumb-unit"></span><span aria-hidden="true">/</span><strong id="crumb-lesson"></strong></nav>
 <section class="hero" aria-labelledby="lesson-title">
 <div class="hero-body"><span class="hero-meta" id="lesson-meta"></span>

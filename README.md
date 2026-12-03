@@ -4,7 +4,11 @@ Mở `docs/index.html` trong Chrome hoặc Edge để học trên máy. `docs/me
 
 Website có 10 chương, 30 bài nhỏ và 591 mục từ vựng theo bài. Mốc trang bài tập và đáp án theo mục lục bản scan. Các bài ở Chương 1–2 dùng từ chọn lọc từ giáo trình và theo chủ đề. Chương 3–10 dùng bộ từ bổ trợ theo chủ đề, cùng liên kết mở phần bài tập và đáp án gốc.
 
-Mỗi bài có một đoạn đọc bổ trợ, câu hỏi đọc hiểu, bài luyện gõ chữ phồn thể và điền từ A–D. Từ trong đoạn đọc được đưa vào bảng **Từ vựng** và có bộ lọc riêng. Bài 1-3 còn có sáu câu hoàn thành câu dựa theo dạng bài trong ảnh. Nội dung luyện bổ trợ nằm trong `docs/practice.js`.
+**Đọc hiểu** mở các trang scan gốc của từng bài, gồm các phần điền từ, đọc tài liệu và đọc đoạn ngắn. Phần nhận dạng chữ phồn thể có thể sao chép để tra. Trình duyệt có hỗ trợ dịch trên thiết bị có thể hiện bản dịch tiếng Việt bên cạnh trang scan. Nút **Mở Google Dịch** dùng được khi dịch tại chỗ không khả dụng. Thanh tra Trung–Việt có ở đầu mỗi bài.
+
+**Trắc nghiệm** dùng phiếu A–D và đáp án theo số câu 1–30 của từng bài trong sách. **Ôn từ** là trắc nghiệm từ vựng. **Luyện gõ** có tùy chọn tự chuyển khi gõ đúng, được lưu trên thiết bị.
+
+Mỗi bài cũng có một đoạn đọc và bài điền từ bổ trợ. Từ trong đoạn đó được đưa vào bảng **Từ vựng** với bộ lọc riêng. Bài 1-3 có sáu câu hoàn thành câu dựa theo dạng bài trong ảnh. Nội dung bổ trợ nằm trong `docs/practice.js`, chỉ mục trang sách, đáp án và văn bản nhận dạng nằm trong `docs/textbook-data.js`.
 
 ## GitHub Pages
 
