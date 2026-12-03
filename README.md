@@ -2,7 +2,9 @@
 
 Mở `docs/index.html` trong Chrome hoặc Edge để học trên máy. `docs/media` chứa 31 tệp MP3 và bảy phần PDF. Mỗi bài tự mở đúng tệp nghe, trang bài tập và trang đáp án. Nút **Tài liệu của tôi** cho phép dùng PDF hoặc MP3 cá nhân thay cho bản mặc định.
 
-Website có 10 chương, 30 bài nhỏ và 528 mục từ vựng. Mốc trang bài tập và đáp án theo mục lục bản scan. Các bài ở Chương 1–2 dùng từ chọn lọc từ giáo trình và theo chủ đề. Chương 3–10 dùng bộ từ bổ trợ theo chủ đề, cùng liên kết mở phần bài tập và đáp án gốc.
+Website có 10 chương, 30 bài nhỏ và 591 mục từ vựng theo bài. Mốc trang bài tập và đáp án theo mục lục bản scan. Các bài ở Chương 1–2 dùng từ chọn lọc từ giáo trình và theo chủ đề. Chương 3–10 dùng bộ từ bổ trợ theo chủ đề, cùng liên kết mở phần bài tập và đáp án gốc.
+
+Mỗi bài có một đoạn đọc bổ trợ, câu hỏi đọc hiểu, bài luyện gõ chữ phồn thể và điền từ A–D. Từ trong đoạn đọc được đưa vào bảng **Từ vựng** và có bộ lọc riêng. Bài 1-3 còn có sáu câu hoàn thành câu dựa theo dạng bài trong ảnh. Nội dung luyện bổ trợ nằm trong `docs/practice.js`.
 
 ## GitHub Pages
 

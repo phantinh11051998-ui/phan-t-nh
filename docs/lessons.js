@@ -184,6 +184,12 @@ const curriculum = `
 設備齊全|shèbèi qíquán|trang thiết bị đầy đủ
 降低風險|jiàngdī fēngxiǎn|giảm rủi ro
 注重品質|zhùzhòng pǐnzhí|chú trọng chất lượng
+全面|quánmiàn|toàn diện, trên mọi phương diện
+完善|wánshàn|hoàn thiện, đầy đủ
+時常|shícháng|thường xuyên
+單身|dānshēn|độc thân
+升學率|shēngxuélǜ|tỷ lệ học lên
+外觀|wàiguān|diện mạo bên ngoài
 # 房屋與家庭、環境|Nhà ở, gia đình và môi trường
 @ 30|238|地理環境|Môi trường địa lý
 走向|zǒuxiàng|hướng, xu hướng

@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const modes = { vocab: "Từ vựng", flash: "Flashcard", quiz: "Trắc nghiệm", listen: "Luyện nghe", book: "Trang sách" };
+const modes = { vocab: "Từ vựng", read: "Đọc hiểu", typing: "Luyện gõ", cloze: "Điền từ", flash: "Flashcard", quiz: "Trắc nghiệm", listen: "Luyện nghe", book: "Trang sách" };
 const units = [];
 const lessons = [];
 let unit;
@@ -21,6 +21,32 @@ for (const line of curriculum.trim().split("\n")) {
     const [zh, py, vi] = line.split("|");
     lesson.words.push({ zh, py, vi, id: lesson.id + ":" + zh });
   }
+}
+
+for (const item of lessons) {
+  const practice = practiceReadings[item.id];
+  const words = [...practice.passage.matchAll(/\[([^\]]+)\]/g)].map((match) => {
+    const [zh, py, vi] = match[1].split("|");
+    const existing = item.words.find((word) => word.zh === zh);
+    if (existing) {
+      existing.inReading = true;
+      return existing;
+    }
+    const word = { zh, py, vi, id: item.id + ":" + zh, inReading: true };
+    item.words.push(word);
+    return word;
+  });
+  const readingWords = [...words];
+  for (const [zh, py, vi] of practice.glossary) {
+    let word = item.words.find((entry) => entry.zh === zh);
+    if (!word) {
+      word = { zh, py, vi, id: item.id + ":" + zh };
+      item.words.push(word);
+    }
+    word.inReading = true;
+    readingWords.push(word);
+  }
+  item.practice = { ...practice, words, readingWords: [...new Map(readingWords.map((word) => [word.id, word])).values()] };
 }
 
 const bookParts = [1, 62, 118, 178, 238, 296, 357];
@@ -115,6 +141,7 @@ const normalize = (value) => value.toLowerCase().normalize("NFD").replace(/\p{M}
 function wordTable() {
   const term = normalize($("search").value.trim());
   const filtered = state.lesson.words.filter((word) => (!$("saved-only").checked || saved.has(word.id)) &&
+    (!$("reading-only").checked || word.inReading) &&
     [word.zh, word.py, word.vi].some((value) => normalize(value).includes(term)));
   $("vocab-count").textContent = filtered.length + " / " + state.lesson.words.length + " mục";
   $("rows").innerHTML = filtered.length ? filtered.map((word) => `<tr><td class="hanzi" lang="zh-Hant-TW">${esc(word.zh)}</td><td class="pinyin">${esc(word.py)}</td><td>${esc(word.vi)}</td><td class="actions"><button class="icon-button" data-speak="${esc(word.zh)}" aria-label="Nghe ${esc(word.zh)}" title="Phát giọng zh-TW">${speaker}</button><button class="icon-button" data-save="${esc(word.id)}" aria-pressed="${saved.has(word.id)}" aria-label="Lưu từ ${esc(word.zh)}" title="Lưu từ">${saved.has(word.id) ? "★" : "☆"}</button></td></tr>`).join("") : '<tr><td colspan="4" class="empty">Không có từ phù hợp với bộ lọc.</td></tr>';
@@ -123,9 +150,10 @@ function wordTable() {
 function renderVocab() {
   const label = state.lesson.unit.number > 2 ? "Từ vựng bổ trợ" : "Từ vựng";
   $("content").innerHTML = `<div class="section-head"><div><h2>${label} bài ${state.lesson.id}</h2><span class="muted" id="vocab-count" aria-live="polite"></span></div><a class="button primary" href="${path(state.lesson, "flash")}">Ôn bằng thẻ →</a></div>
-    <div class="filters"><input class="filter-input" type="search" id="search" aria-label="Tìm từ vựng trong bài" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa tiếng Việt…"><label><input type="checkbox" id="saved-only"> Chỉ từ đã lưu</label></div>
+    <div class="filters"><input class="filter-input" type="search" id="search" aria-label="Tìm từ vựng trong bài" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa tiếng Việt…"><label><input type="checkbox" id="reading-only"> Từ trong bài đọc</label><label><input type="checkbox" id="saved-only"> Chỉ từ đã lưu</label></div>
     <div class="table-wrap"><table aria-label="Từ vựng trong bài"><thead><tr><th scope="col">Chữ Hán</th><th scope="col">Pinyin</th><th scope="col">Nghĩa tiếng Việt</th><th scope="col" class="actions">Nghe / Lưu</th></tr></thead><tbody id="rows"></tbody></table></div>`;
   $("search").addEventListener("input", wordTable);
+  $("reading-only").addEventListener("change", wordTable);
   $("saved-only").addEventListener("change", wordTable);
   wordTable();
 }
@@ -228,7 +256,190 @@ function renderBook() {
     <div class="controls"><a class="button primary" href="${bookLink(item.page)}" target="_blank" rel="noopener">Mở bài trong PDF ↗</a><a class="button" href="${bookLink(item.answer)}" target="_blank" rel="noopener">Xem đáp án ↗</a></div></section>`;
 }
 
-const renderers = { vocab: renderVocab, flash: renderFlash, quiz: renderQuiz, listen: renderListen, book: renderBook };
+function activePractice() {
+  return state.lesson.practice;
+}
+
+function readPassage(practice, cloze = false) {
+  let index = 0;
+  const extraTerms = practice.glossary.map(([zh]) => zh).sort((a, b) => b.length - a.length);
+  const extraPattern = new RegExp("(" + extraTerms.join("|") + ")", "gu");
+  const wordButton = (word) => `<button type="button" class="reading-word" data-reading-word="${practice.readingWords.indexOf(word)}">${esc(word.zh)}</button>`;
+  return practice.passage.split(/(\[[^\]]+\])/).map((part) => {
+    if (!part.startsWith("[")) {
+      return cloze ? esc(part) : part.split(extraPattern).map((segment) => {
+        const word = extraTerms.includes(segment) && practice.readingWords.find((entry) => entry.zh === segment);
+        return word ? wordButton(word) : esc(segment);
+      }).join("");
+    }
+    const word = practice.words[index];
+    index++;
+    return cloze
+      ? `<a class="blank-marker" id="blank-marker-${index}" href="#!blank-${index}" data-blank-link="${index}" aria-label="Đến ô ${index}">${index}<span id="blank-text-${index}"></span></a>`
+      : wordButton(word);
+  }).join("");
+}
+
+function renderReading() {
+  const practice = activePractice();
+  const choices = shuffled(practice.choices);
+  $("content").innerHTML = `<section class="panel">
+    <h2>Đọc hiểu</h2><p class="muted">Bài đọc bổ trợ theo chủ đề. Bấm vào từ được gạch chân để tra nghĩa.</p>
+    <article class="reading-paper" lang="zh-Hant-TW"><h3>${esc(practice.title)}</h3><p>${readPassage(practice)}</p></article>
+    <div id="reading-gloss" class="reading-gloss" aria-live="polite"></div>
+    <div class="reading-vocab"><strong>Từ trong bài đọc</strong><ul>${practice.readingWords.map((word, index) =>
+      `<li><button type="button" data-reading-word="${index}" lang="zh-Hant-TW">${esc(word.zh)}</button></li>`).join("")}</ul></div>
+    </section>
+    <section class="panel"><h2>Kiểm tra đọc hiểu</h2><p lang="zh-Hant-TW">${esc(practice.question)}</p>
+      <form id="reading-quiz"><fieldset class="choice-set"><legend class="sr-only">Chọn câu trả lời</legend>
+        ${choices.map((choice, index) => `<label lang="zh-Hant-TW"><input type="radio" name="reading-answer" value="${index}" required> <span>${esc(choice)}</span></label>`).join("")}
+      </fieldset><button class="primary">Kiểm tra</button> <span id="reading-result" role="status"></span></form>
+      <a class="source-link" href="${path(state.lesson, "book")}">Mở bài tập đọc trong giáo trình →</a>
+    </section>`;
+  $("content").querySelectorAll("[data-reading-word]").forEach((button) => {
+    button.onclick = () => {
+      const word = practice.readingWords[Number(button.dataset.readingWord)];
+      $("reading-gloss").innerHTML = `<strong lang="zh-Hant-TW">${esc(word.zh)}</strong> <span class="pinyin">${esc(word.py)}</span><span>${esc(word.vi)}</span><button type="button" class="icon-button" data-speak="${esc(word.zh)}" aria-label="Nghe ${esc(word.zh)}">${speaker}</button>`;
+    };
+  });
+  $("reading-quiz").onsubmit = (event) => {
+    event.preventDefault();
+    const value = new FormData(event.currentTarget).get("reading-answer");
+    $("reading-result").textContent = choices[Number(value)] === practice.choices[0]
+      ? "Đúng!" : "Đáp án đúng là " + practice.choices[0] + "。";
+  };
+}
+
+function renderTyping() {
+  const fromReading = activePractice().readingWords;
+  const included = new Set(fromReading.map((word) => word.id));
+  const extra = shuffled(state.lesson.words.filter((word) => !included.has(word.id)));
+  const words = [...fromReading, ...extra].slice(0, 10);
+  let index = 0;
+  let correct = 0;
+  let checked = false;
+  function showWord(focus = false) {
+    const word = words[index];
+    if (!word) {
+      $("content").innerHTML = `<section class="panel"><h2>Kết quả luyện gõ</h2><p role="status">Bạn gõ đúng ${correct}/${words.length} từ.</p><button type="button" id="typing-restart" class="primary">Luyện lại</button></section>`;
+      $("typing-restart").onclick = renderTyping;
+      $("typing-restart").focus();
+      return;
+    }
+    checked = false;
+    $("content").innerHTML = `<section class="panel">
+      <div class="section-head"><h2>Luyện gõ chữ phồn thể</h2><span class="muted">Từ ${index + 1} / ${words.length}</span></div>
+      <p class="muted">Dùng bộ gõ tiếng Trung phồn thể và nhập chữ Hán theo nghĩa tiếng Việt.</p><p class="typing-prompt">${esc(word.vi)}</p>
+      <form id="typing-form"><label for="typing-input">Chữ Hán phồn thể</label>
+        <input id="typing-input" class="filter-input typing-input" lang="zh-Hant-TW" autocomplete="off" spellcheck="false" required>
+        <div class="controls"><button id="typing-check" class="primary">Kiểm tra</button><button type="button" id="typing-hint">Hiện pinyin</button><button type="button" id="typing-next">Bỏ qua →</button></div>
+        <p class="exercise-feedback" id="typing-feedback" role="status"></p><p id="typing-pinyin" class="pinyin" hidden>${esc(word.py)}</p>
+      </form></section>`;
+    $("typing-hint").onclick = () => { $("typing-pinyin").hidden = false; $("typing-input").focus(); };
+    $("typing-next").onclick = () => { index++; showWord(true); };
+    let composing = false;
+    const input = $("typing-input");
+    input.addEventListener("compositionstart", () => { composing = true; });
+    input.addEventListener("compositionend", () => { composing = false; });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.isComposing || composing || event.keyCode === 229)) event.preventDefault();
+    });
+    $("typing-form").onsubmit = (event) => {
+      event.preventDefault();
+      if (composing || checked) return;
+      checked = true;
+      const answer = input.value.normalize("NFC").trim().replace(/\s+/gu, "");
+      const matched = answer === word.zh;
+      if (matched) correct++;
+      $("typing-feedback").innerHTML = matched ? "Đúng!" : `Đáp án <strong lang="zh-Hant-TW">${esc(word.zh)}</strong> · ${esc(word.py)}`;
+      input.readOnly = true;
+      $("typing-check").disabled = true;
+      $("typing-next").textContent = "Từ sau →";
+      $("typing-next").focus();
+    };
+    if (focus) input.focus();
+  }
+  showWord();
+}
+
+function renderCloze() {
+  const practice = activePractice();
+  const sentences = (sentencePractice[state.lesson.id] ?? []).map(([prompt, correct, ...wrong]) =>
+    ({ prompt, correct, choices: shuffled([correct, ...wrong]) }));
+  const formChoices = practice.words.map((word) => {
+    const tailored = clozeOptions[state.lesson.id]?.[word.zh];
+    const others = [...new Set([...practice.words, ...shuffled(lessons.filter((item) => item !== state.lesson)).flatMap((item) => item.practice.words)].map((item) => item.zh))].filter((value) => value !== word.zh);
+    return shuffled([word.zh, ...(tailored ?? others.slice(0, 3))]);
+  });
+  const options = (choices, name) => choices.map((choice, option) => `<label lang="zh-Hant-TW"><input type="radio" name="${name}" value="${option}" required><span class="choice-letter">${"ABCD"[option]}</span><span>${esc(choice)}</span></label>`).join("");
+  $("content").innerHTML = `<section class="panel"><form id="cloze-form">
+    ${sentences.length ? `<h2>Hoàn thành câu</h2><p class="muted">Chọn từ đúng cho mỗi câu.</p><div class="cloze-questions">
+      ${sentences.map((entry, index) => `<fieldset class="cloze-row sentence-row" id="sentence-row-${index}"><legend>Câu ${index + 1}</legend><p lang="zh-Hant-TW">${esc(entry.prompt)}</p><div class="choice-set cloze-choices">${options(entry.choices, "sentence-" + index)}</div><small class="cloze-feedback"></small></fieldset>`).join("")}
+    </div>` : ""}
+    <h2>Điền từ vào đoạn văn</h2>
+    <p class="muted">Đọc cả đoạn rồi chọn một trong bốn đáp án A–D cho mỗi ô.</p>
+    <article class="reading-paper" lang="zh-Hant-TW"><h3>${esc(practice.title)}</h3><p>${readPassage(practice, true)}</p></article>
+    <div class="cloze-questions">
+    ${formChoices.map((choices, index) => `<fieldset class="cloze-row" id="cloze-row-${index + 1}"><legend>Ô ${index + 1}</legend><div class="choice-set cloze-choices">
+      ${options(choices, "cloze-" + (index + 1))}</div><small class="cloze-feedback" id="cloze-feedback-${index + 1}"></small></fieldset>`).join("")}
+    </div><div class="controls"><button class="primary">Chấm điểm</button><button type="reset">Làm lại</button></div><p class="exercise-feedback" id="cloze-score" role="status"></p></form></section>`;
+  $("content").querySelectorAll("[data-blank-link]").forEach((link) => {
+    link.onclick = (event) => { event.preventDefault(); $("cloze-row-" + link.dataset.blankLink).querySelector("input").focus(); };
+  });
+  const form = $("cloze-form");
+  function clearResult(index) {
+    $("cloze-feedback-" + index).textContent = "";
+    $("cloze-row-" + index).removeAttribute("data-result");
+  }
+  form.onchange = (event) => {
+    const [kind, number] = event.target.name.split("-");
+    const index = Number(number);
+    if (kind === "sentence") {
+      const row = $("sentence-row-" + index);
+      row.removeAttribute("data-result");
+      row.querySelector("small").textContent = "";
+      $("cloze-score").textContent = "";
+      return;
+    }
+    $("blank-text-" + index).textContent = " " + formChoices[index - 1][Number(event.target.value)];
+    clearResult(index);
+    $("cloze-score").textContent = "";
+  };
+  form.onreset = () => {
+    for (let index = 1; index <= practice.words.length; index++) {
+      $("blank-text-" + index).textContent = "";
+      clearResult(index);
+    }
+    form.querySelectorAll(".sentence-row").forEach((row) => {
+      row.removeAttribute("data-result");
+      row.querySelector("small").textContent = "";
+    });
+    $("cloze-score").textContent = "";
+  };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const entries = new FormData(form);
+    let score = 0;
+    sentences.forEach((entry, index) => {
+      const row = $("sentence-row-" + index);
+      const matched = entry.choices[Number(entries.get("sentence-" + index))] === entry.correct;
+      score += Number(matched);
+      row.dataset.result = matched ? "correct" : "wrong";
+      row.querySelector("small").innerHTML = matched ? "Đúng" : `Đáp án <strong lang="zh-Hant-TW">${esc(entry.correct)}</strong>`;
+    });
+    practice.words.forEach((word, index) => {
+      const number = index + 1;
+      const answer = formChoices[index][Number(entries.get("cloze-" + number))];
+      const matched = answer === word.zh;
+      score += Number(matched);
+      $("cloze-row-" + number).dataset.result = matched ? "correct" : "wrong";
+      $("cloze-feedback-" + number).innerHTML = matched ? "Đúng" : `Đáp án <strong lang="zh-Hant-TW">${esc(word.zh)}</strong> · ${esc(word.vi)}`;
+    });
+    $("cloze-score").textContent = "Bạn trả lời đúng " + score + "/" + (sentences.length + practice.words.length) + " câu và ô trống.";
+  };
+}
+
+const renderers = { vocab: renderVocab, read: renderReading, typing: renderTyping, cloze: renderCloze, flash: renderFlash, quiz: renderQuiz, listen: renderListen, book: renderBook };
 function render() { renderers[state.mode](); }
 
 function toggleMenu(open) {
