@@ -23,9 +23,7 @@ for (const line of curriculum.trim().split("\n")) {
   }
 }
 
-const localPreview = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
-const pdfName = "B2 華語文能力測驗(高級)(1).pdf";
-const audioDir = "FILE NGHE B2/華語文能力測驗關鍵詞彙 - 高階篇/";
+const bookParts = [1, 62, 118, 178, 238, 296, 357];
 const twLocale = "zh-TW";
 const stored = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -56,7 +54,8 @@ function notify(message) {
 }
 
 function taiwanVoices() {
-  return (window.speechSynthesis?.getVoices() ?? []).filter((voice) => voice.lang.replaceAll("_", "-").toLowerCase() === "zh-tw");
+  return (window.speechSynthesis?.getVoices() ?? []).filter((voice) =>
+    /^(zh|cmn)(-hant)?-tw$/i.test(voice.lang.replaceAll("_", "-")));
 }
 
 function speak(word) {
@@ -199,19 +198,23 @@ function voiceOptions() {
 
 function renderListen() {
   const track = state.lesson.track;
-  const url = tracks.get(track) ?? (localPreview ? "../" + encodeURI(audioDir + track + ".mp3") : null);
+  const url = tracks.get(track) ?? "./media/" + track + ".mp3";
   $("content").innerHTML = `<section class="panel"><h2>Đối thoại nghe hiểu</h2><p>MP3 giáo trình · ${track}.mp3</p>
-    ${url ? '<audio controls preload="metadata" id="track-player"></audio><p id="track-error" role="status"></p>' : '<p class="muted">Thêm tệp MP3 đi kèm sách để nghe bài này.</p>'}
-    <button data-materials>Thêm tệp MP3</button></section>
+    <audio controls preload="metadata" id="track-player" aria-label="Tệp nghe bài ${state.lesson.id}"></audio><p id="track-error" role="status"></p>
+    <details><summary>Tệp nghe mở đầu · 00-0.mp3</summary><audio controls preload="none" src="./media/00-0.mp3" aria-label="Tệp nghe mở đầu"></audio></details></section>
     <section class="panel"><h2>Giọng đọc từng từ</h2><p class="muted">Nút nghe trong bảng từ vựng sử dụng giọng Hoa ngữ Đài Loan (zh-TW) của trình duyệt. Chất lượng tùy giọng có trên thiết bị.</p>
     <div class="controls"><label for="voice-select">Giọng Đài Loan</label><select id="voice-select"></select><button data-speak="你好，歡迎學習華語。">Nghe thử</button></div></section>`;
-  if (url) {
-    const audio = $("track-player");
-    audio.addEventListener("error", () => { $("track-error").textContent = "Không mở được tệp. Hãy chọn lại MP3 của bài này."; });
-    audio.src = url;
-  }
+  const audio = $("track-player");
+  audio.addEventListener("error", () => { $("track-error").textContent = "Không tải được MP3. Hãy thử tải lại trang hoặc mở tệp từ Tài liệu của tôi."; });
+  audio.src = url;
   voiceOptions();
   $("voice-select").onchange = (event) => persist("b2-voice", event.target.value);
+}
+
+function bookLink(page) {
+  if (pdfUrl) return pdfUrl + "#page=" + page;
+  const first = bookParts.findLast((start) => start <= page);
+  return "./media/book-" + String(first).padStart(3, "0") + ".pdf#page=" + (page - first + 1);
 }
 
 function renderBook() {
@@ -219,12 +222,10 @@ function renderBook() {
   const item = state.lesson;
   const end = (lessons[index + 1]?.page ?? 224) - 1;
   const answerEnd = (lessons[index + 1]?.answer ?? 377) - 1;
-  const base = pdfUrl ?? (localPreview ? "../" + encodeURI(pdfName) : null);
   $("content").innerHTML = `<section class="panel"><h2>Trang giáo trình</h2>
     <p>Bài học và bài tập · Trang ${item.page}–${end}</p>
     <p>Đáp án · Trang ${item.answer}–${answerEnd}</p>
-    ${base ? "" : '<p class="muted">Chọn PDF gốc để mở đúng trang sách.</p>'}
-    <div class="controls">${base ? `<a class="button primary" href="${base}#page=${item.page}" target="_blank" rel="noopener">Mở bài trong PDF ↗</a><a class="button" href="${base}#page=${item.answer}" target="_blank" rel="noopener">Xem đáp án ↗</a>` : ""}<button data-materials>Chọn PDF</button></div></section>`;
+    <div class="controls"><a class="button primary" href="${bookLink(item.page)}" target="_blank" rel="noopener">Mở bài trong PDF ↗</a><a class="button" href="${bookLink(item.answer)}" target="_blank" rel="noopener">Xem đáp án ↗</a></div></section>`;
 }
 
 const renderers = { vocab: renderVocab, flash: renderFlash, quiz: renderQuiz, listen: renderListen, book: renderBook };

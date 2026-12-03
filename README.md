@@ -1,6 +1,6 @@
 # Sổ tay Hoa ngữ B2
 
-Mở `docs/index.html` trong Chrome hoặc Edge để học trên máy. Giữ PDF và thư mục `FILE NGHE B2` ở vị trí gốc cạnh thư mục `docs` để các liên kết mở đúng tệp. Có thể chọn lại tài liệu từ nút **Tài liệu của tôi**.
+Mở `docs/index.html` trong Chrome hoặc Edge để học trên máy. `docs/media` chứa 31 tệp MP3 và bảy phần PDF. Mỗi bài tự mở đúng tệp nghe, trang bài tập và trang đáp án. Nút **Tài liệu của tôi** cho phép dùng PDF hoặc MP3 cá nhân thay cho bản mặc định.
 
 Website có 10 chương, 30 bài nhỏ và 528 mục từ vựng. Mốc trang bài tập và đáp án theo mục lục bản scan. Các bài ở Chương 1–2 dùng từ chọn lọc từ giáo trình và theo chủ đề. Chương 3–10 dùng bộ từ bổ trợ theo chủ đề, cùng liên kết mở phần bài tập và đáp án gốc.
 
@@ -16,7 +16,7 @@ Website có 10 chương, 30 bài nhỏ và 528 mục từ vựng. Mốc trang b�
 2. Dùng nhánh `main`. Cấu hình ở `netlify.toml` đặt thư mục xuất bản là `docs`. Trang HTML tĩnh không cần lệnh build.
 3. Để sửa nội dung, cập nhật `docs/lessons.js` trong GitHub. Để đổi giao diện, cập nhật `docs/index.html` và `docs/style.css`. Netlify dùng Git làm nguồn và có thể tạo bản xem trước khi mở pull request.
 
-Trên bản trực tuyến, dùng **Tài liệu của tôi** để chọn một PDF và chọn nhiều tệp MP3 cùng lúc. Tệp được mở cục bộ trong phiên trình duyệt. Mã nguồn và thư mục xuất bản chỉ chứa website và dữ liệu từ vựng.
+Các tệp trong `docs/media` được phục vụ trực tiếp trên website. Nếu chọn PDF hoặc MP3 qua **Tài liệu của tôi**, tệp cá nhân chỉ được mở cục bộ trong phiên trình duyệt.
 
 ## Phát âm
 
