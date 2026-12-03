@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17363e">
+<meta name="description" content="Học từ vựng tiếng Trung phồn thể theo 30 bài của giáo trình TOCFL B2.">
+<title>Sổ tay Hoa ngữ B2</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="lessons.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+<a class="brand" href="#1-1/vocab"><span lang="zh-Hant">華</span><div>Sổ tay Hoa ngữ<small>TIẾNG TRUNG PHỒN THỂ</small></div></a>
+<div class="header-right"><span>TOCFL B2</span><button type="button" id="materials">Tài liệu của tôi</button></div>
+</div></header>
+<div class="shell">
+<aside class="sidebar">
+<div class="side-head"><strong>Giáo trình B2</strong><small>10 chương · 30 bài học</small></div>
+<button class="mobile-menu" id="menu" aria-expanded="false" aria-controls="chapters">Mở mục lục <span>⌄</span></button>
+<nav id="chapters" aria-label="Mục lục giáo trình"></nav>
+</aside>
+<main id="main">
+<nav class="crumb" aria-label="Vị trí hiện tại"><span>Giáo trình B2</span><span aria-hidden="true">/</span><span id="crumb-unit"></span><span aria-hidden="true">/</span><strong id="crumb-lesson"></strong></nav>
+<section class="hero" aria-labelledby="lesson-title">
+<div class="hero-body"><span class="hero-meta" id="lesson-meta"></span>
+<h1 id="lesson-title"></h1>
+<p lang="zh-Hant-TW" id="lesson-zh"></p></div>
+<span class="hero-glyph" aria-hidden="true">華語</span>
+</section>
+<nav id="modes" class="modes" aria-label="Chế độ học"></nav>
+<section id="content" aria-label="Nội dung bài"></section>
+<nav id="pager" class="pager" aria-label="Chuyển bài"></nav>
+</main>
+</div>
+<dialog id="material-dialog">
+<form method="dialog"><button class="close" aria-label="Đóng">×</button></form>
+<h2>Tài liệu của tôi</h2>
+<p>Chọn PDF và các MP3 đi kèm sách. Trang dùng tệp trực tiếp trên thiết bị trong phiên này.</p>
+<label for="pdf-file">Giáo trình PDF</label><input id="pdf-file" type="file" accept=".pdf,application/pdf">
+<label for="audio-files">Tệp nghe MP3 (có thể chọn nhiều tệp)</label><input id="audio-files" type="file" accept=".mp3,audio/mpeg" multiple>
+<p id="selection" role="status"></p>
+</dialog>
+<p id="status" class="toast" role="status" hidden></p>
+<noscript>Hãy bật JavaScript để mở bài học.</noscript>
+</body>
+</html>
