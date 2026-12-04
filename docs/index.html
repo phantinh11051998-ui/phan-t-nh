@@ -5,21 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17363e">
 <meta name="description" content="Học từ vựng tiếng Trung phồn thể theo 30 bài của giáo trình TOCFL B2.">
-<title>Sổ tay Hoa ngữ B2</title>
+<title>TOCFL B2 華語學習中心 3.0 – 完整教材版</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="lessons.js"></script>
 <script defer src="practice.js"></script>
 <script defer src="textbook-data.js"></script>
 <script defer src="textbook.js"></script>
+<script defer src="glossary-v3.js"></script>
+<script defer src="word-notes-v3.js"></script>
+<script defer src="lesson-notes-v3.js"></script>
+<script defer src="study-v3.js"></script>
+<script defer src="activities-v3.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
 <header class="top"><div class="top-inner">
-<a class="brand" href="#1-1/vocab"><span lang="zh-Hant">華</span><div>Sổ tay Hoa ngữ<small>TIẾNG TRUNG PHỒN THỂ</small></div></a>
+<a class="brand" href="#home"><span lang="zh-Hant">華</span><div>TOCFL B2 <b lang="zh-Hant-TW">華語學習中心</b><small>3.0 · 完整教材版</small></div></a>
 <div class="header-right"><span>TOCFL B2</span><button type="button" id="materials">Tài liệu của tôi</button></div>
 </div></header>
 <div class="shell">
 <aside class="sidebar">
+<nav class="study-nav" aria-label="Tiến độ học tập"><a href="#home">Tổng quan</a><a href="#today">Ôn hôm nay</a><a href="#mistakes">Sổ câu sai</a><a href="#coverage">Độ bao phủ</a></nav>
 <div class="side-head"><strong>Giáo trình B2</strong><small>10 chương · 30 bài học</small></div>
 <button class="mobile-menu" id="menu" aria-expanded="false" aria-controls="chapters">Mở mục lục <span>⌄</span></button>
 <nav id="chapters" aria-label="Mục lục giáo trình"></nav>
@@ -52,6 +58,10 @@
 <label for="pdf-file">Giáo trình PDF</label><input id="pdf-file" type="file" accept=".pdf,application/pdf">
 <label for="audio-files">Tệp nghe MP3 (có thể chọn nhiều tệp)</label><input id="audio-files" type="file" accept=".mp3,audio/mpeg" multiple>
 <p id="selection" role="status"></p>
+</dialog>
+<dialog id="word-profile">
+<form method="dialog"><button class="close" aria-label="Đóng">×</button></form>
+<div id="word-profile-body"></div>
 </dialog>
 <p id="status" class="toast" role="status" hidden></p>
 <noscript>Hãy bật JavaScript để mở bài học.</noscript>

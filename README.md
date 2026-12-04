@@ -1,8 +1,14 @@
-# Sổ tay Hoa ngữ B2
+# TOCFL B2 華語學習中心 3.0 – 完整教材版
+
+Nhánh nâng cấp đang ở giai đoạn 1. Xem [bảng nghiệm thu 30 bài](ACCEPTANCE-V3.md) và [changelog](CHANGELOG.md) để biết phần đã đối chiếu và phần còn lại.
+
+Mở **Tổng quan** để đặt mục tiêu, chọn giao diện, nhập ngày thi hoặc xuất bản sao JSON. Nhập JSON sẽ gộp bản ghi theo ID bài/từ và thời điểm đánh giá. Dữ liệu lưu trên từng trình duyệt. Trên bàn phím, dùng Tab để chuyển điều khiển và ←/→ khi lấy nét flashcard để đổi thẻ.
+
+Kiểm thử với Playwright và Chrome bằng `node tests/v3-smoke.cjs`. Cài Playwright sẵn trong môi trường hoặc trỏ biến `B2_PLAYWRIGHT` đến thư mục mô-đun. Biến `B2_TEST_SCREENSHOT` đặt đường dẫn ảnh thử.
 
 Mở `docs/index.html` trong Chrome hoặc Edge để học trên máy. `docs/media` chứa 31 tệp MP3 và bảy phần PDF. Mỗi bài tự mở đúng tệp nghe, trang bài tập và trang đáp án. Nút **Tài liệu của tôi** cho phép dùng PDF hoặc MP3 cá nhân thay cho bản mặc định.
 
-Website có 10 chương, 30 bài nhỏ và 591 mục từ vựng theo bài. Mốc trang bài tập và đáp án theo mục lục bản scan. Các bài ở Chương 1–2 dùng từ chọn lọc từ giáo trình và theo chủ đề. Chương 3–10 dùng bộ từ bổ trợ theo chủ đề, cùng liên kết mở phần bài tập và đáp án gốc.
+Website có 10 chương, 30 bài nhỏ và 1.301 mục từ vựng theo bài. Mốc trang bài tập và đáp án theo mục lục bản scan. Mục **Độ bao phủ** hiển thị mục từ nguồn sách theo các bảng đã rà, mục bổ sung và mục nâng cao tự biên soạn.
 
 **Đọc hiểu** mở các trang scan gốc của từng bài, gồm các phần điền từ, đọc tài liệu và đọc đoạn ngắn. Phần nhận dạng chữ phồn thể có thể sao chép để tra. Trình duyệt có hỗ trợ dịch trên thiết bị có thể hiện bản dịch tiếng Việt bên cạnh trang scan. Nút **Mở Google Dịch** dùng được khi dịch tại chỗ không khả dụng. Thanh tra Trung–Việt có ở đầu mỗi bài.
 
@@ -26,6 +32,6 @@ Các tệp trong `docs/media` được phục vụ trực tiếp trên website. 
 
 ## Phát âm
 
-MP3 của sách dùng để luyện nghe đối thoại. Nút loa đọc từng từ qua tính năng giọng nói của trình duyệt và chỉ nhận các giọng có mã `zh-TW`. Trong **Luyện nghe**, chọn giọng nếu thiết bị có nhiều lựa chọn. Nếu danh sách trống, cần bổ sung giọng Hoa ngữ Đài Loan ở hệ điều hành hoặc dùng một trình duyệt/thiết bị có giọng này.
+MP3 của sách dùng để luyện nghe đối thoại. Nút loa dùng giọng tổng hợp của trình duyệt và ưu tiên `zh-TW`. Chọn giọng Hoa ngữ khác trong **Luyện nghe** nếu thiết bị thiếu giọng Đài Loan. Có thể điều chỉnh tốc độ nghe từ 0,6× đến 1,2×.
 
 Mỗi dòng từ vựng dùng định dạng `chữ Hán|pinyin|nghĩa tiếng Việt`. Dòng chương bắt đầu bằng `# `, dòng bài bắt đầu bằng `@ ` và gồm `trang bài|trang đáp án|tên Hoa ngữ|tên tiếng Việt`. Thứ tự xác định mã bài và tệp MP3.

@@ -127,16 +127,19 @@ function renderTextbookQuiz() {
   showPage();
 
   const form = $("book-quiz-form");
+  let submitted = false;
   $("jump-to-answers").onclick = () => form.querySelector("input").focus();
   const clearResult = (row) => {
     row.removeAttribute("data-result");
     row.querySelector("small").textContent = "";
   };
   form.onchange = (event) => {
+    submitted=false;
     clearResult(event.target.closest("fieldset"));
     $("book-quiz-score").textContent = "";
   };
   form.onreset = () => {
+    submitted=false;
     form.querySelectorAll("fieldset").forEach(clearResult);
     $("book-quiz-score").textContent = "";
   };
@@ -147,6 +150,8 @@ function renderTextbookQuiz() {
       $("book-quiz-score").textContent = "Chọn ít nhất một đáp án để chấm.";
       return;
     }
+    if (submitted) return;
+    submitted=true;
     let correct = 0;
     let attempted = 0;
     [...reference.key].forEach((letter, index) => {
@@ -159,9 +164,11 @@ function renderTextbookQuiz() {
       attempted++;
       const matched = answer === letter;
       correct += Number(matched);
+      if (!matched) recordMistake("book:"+lesson.id+":"+number,"Câu "+number+" trong giáo trình",letter,"Đối chiếu bảng đáp án từ trang "+(reference.answerPage??lesson.answer)+".");
       row.dataset.result = matched ? "correct" : "wrong";
       row.querySelector("small").textContent = matched ? "Đúng" : "Đáp án " + letter;
     });
     $("book-quiz-score").textContent = "Đúng " + correct + "/" + attempted + " câu đã chọn. Còn " + (reference.key.length - attempted) + " câu chưa làm.";
+    recordScore(correct,attempted);
   };
 }
