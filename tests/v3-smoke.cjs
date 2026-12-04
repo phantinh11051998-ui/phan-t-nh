@@ -103,6 +103,7 @@ const { chromium } = require(process.env.B2_PLAYWRIGHT || "playwright");
 
     const rows=await page.evaluate(()=>coverageRows().map(r=>({...r,questions:questionBank(lessons.find(l=>l.id===r.lesson)).length})));
     assert.equal(rows.length,30);
+    assert.equal(await page.evaluate(()=>Object.keys(materialReadings).length),30);
     assert.ok(rows.every(r=>r.questions>=30&&r.phrases>0));
     assert.equal(rows.find(r=>r.lesson==="2-1").target,82);
     assert.ok(rows.every(r=>r.target>0&&r.target===r.book&&r.missing.length===0&&r.profiles>=1));
@@ -112,6 +113,14 @@ const { chromium } = require(process.env.B2_PLAYWRIGHT || "playwright");
       for (const [mode,selector] of Object.entries(routes)){
         await go(row.lesson+"/"+mode,selector);
         assert.equal(await page.evaluate(()=>state.lesson.id),row.lesson);
+        if(mode==="read"){
+          await page.locator("#material-quiz").waitFor();
+          assert.equal(await page.locator('#material-quiz input[type="radio"]').count(),4);
+          const answer=await page.evaluate(()=>materialReadings[state.lesson.id].answer);
+          await page.locator("#material-quiz label").filter({hasText:answer}).first().click();
+          await page.getByRole("button",{name:"Chấm câu đọc hiểu"}).click();
+          assert.match(await page.locator("#material-result").innerText(),/^Đúng!/);
+        }
       }
     }
     await go("1-1/listen","#track-player");

@@ -99,6 +99,7 @@ function flashStudy(words, heading, global = false) {
 }
 
 function questionBank(item) {
+  const material = materialReadings[item.id];
   const questions=[];
   for(const word of item.words){
     const variants=[
@@ -139,6 +140,7 @@ function questionBank(item) {
     if(parts.length>=2&&parts[0]!==parts[1])questions.push({id:"order:"+item.id,label:"Sắp xếp các vế",prompt:"Chọn thứ tự câu xuất hiện trong bài khóa.",answer:sentence.zh.replace(/。$/,""),
       distractors:[[parts[1],parts[0],...parts.slice(2)].join("，")],explanation:"Bài khóa đặt các vế theo thứ tự: "+parts.join(" → ")+"."});
   }
+  questions.push({...material, id:"material:"+item.id, label:"Đọc hiểu", prompt:material.title+"\n"+material.zh+"\n"+material.prompt});
   return questions;
 }
 

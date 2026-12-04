@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0 · Đọc tài liệu bổ trợ
+
+- Thêm 30 bài đọc tài liệu song ngữ, câu hỏi và giải thích trong mục Đọc hiểu và ngân hàng luyện tập.
+
 ## 3.0 · Giai đoạn 2
 
 - Nhập bảng từ chủ đề Bài 4.1 đến 10.3 và dẫn đúng trang cho bảng nhiều trang.

@@ -266,6 +266,8 @@ function readPassage(practice, cloze = false) {
 
 function renderReading() {
   const practice = activePractice();
+  const material = materialReadings[state.lesson.id];
+  const materialOptions = shuffled([material.answer, ...material.distractors]);
   const choices = shuffled(practice.choices);
   $("content").innerHTML = `<section class="panel" id="book-reader">
     <h2>Đọc hiểu trong giáo trình</h2>
@@ -284,6 +286,17 @@ function renderReading() {
         <details class="ocr-details"><summary>Chữ phồn thể để sao chép</summary><div class="scan-transcript" id="source-ocr" lang="zh-Hant-TW"></div></details>
       </div>
     </div>
+    </section><section class="panel">
+    <h2>材料閱讀 · Đọc tài liệu bổ trợ</h2>
+    <div class="source-language-grid">
+      <article lang="zh-Hant-TW"><h3>${esc(material.title)}</h3><p>${esc(material.zh)}</p>
+        <button type="button" data-speak="${esc(material.zh)}">Nghe đoạn</button></article>
+      <details lang="vi"><summary>Bản dịch tiếng Việt</summary><p>${esc(material.vi)}</p></details>
+    </div>
+    <form id="material-quiz"><fieldset class="choice-set">
+      <legend lang="zh-Hant-TW">${esc(material.prompt)}</legend>
+      ${materialOptions.map((option, index) => `<label lang="zh-Hant-TW"><input type="radio" name="material" value="${index}" required> ${esc(option)}</label>`).join("")}
+    </fieldset><button class="primary">Chấm câu đọc hiểu</button> <p id="material-result" role="status"></p></form>
     </section><details class="panel supplemental-reading">
     <summary>Đọc và tra từ bài bổ trợ</summary>
     <article class="reading-paper" lang="zh-Hant-TW"><h3>${esc(practice.title)}</h3><p>${readPassage(practice)}</p></article>
@@ -296,6 +309,14 @@ function renderReading() {
       </fieldset><button class="primary">Kiểm tra</button> <span id="reading-result" role="status"></span></form>
     </details>`;
   renderSourceReading();
+  $("material-quiz").onsubmit = (event) => {
+    event.preventDefault();
+    const selected = Number(new FormData(event.currentTarget).get("material"));
+    const correct = materialOptions[selected] === material.answer;
+    $("material-result").textContent = (correct ? "Đúng! " : "Đáp án: " + material.answer + ". ") + material.explanation;
+    if (!correct) recordMistake("material:" + state.lesson.id, material.prompt, material.answer, material.explanation);
+    event.currentTarget.querySelectorAll("input, button").forEach(control => { control.disabled = true; });
+  };
   $("content").querySelectorAll("[data-reading-word]").forEach((button) => {
     button.onclick = () => {
       const word = practice.readingWords[Number(button.dataset.readingWord)];
