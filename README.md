@@ -1,6 +1,6 @@
 # TOCFL B2 華語學習中心 3.0 – 完整教材版
 
-Nhánh nâng cấp đang ở giai đoạn 1. Xem [bảng nghiệm thu 30 bài](ACCEPTANCE-V3.md) và [changelog](CHANGELOG.md) để biết phần đã đối chiếu và phần còn lại.
+Nhánh nâng cấp đang ở giai đoạn 2. Xem [bảng nghiệm thu 30 bài](ACCEPTANCE-V3.md) và [changelog](CHANGELOG.md) để biết phần đã đối chiếu và phần còn lại.
 
 Mở **Tổng quan** để đặt mục tiêu, chọn giao diện, nhập ngày thi hoặc xuất bản sao JSON. Nhập JSON sẽ gộp bản ghi theo ID bài/từ và thời điểm đánh giá. Dữ liệu lưu trên từng trình duyệt. Trên bàn phím, dùng Tab để chuyển điều khiển và ←/→ khi lấy nét flashcard để đổi thẻ.
 
@@ -8,7 +8,7 @@ Kiểm thử với Playwright và Chrome bằng `node tests/v3-smoke.cjs`. Cài 
 
 Mở `docs/index.html` trong Chrome hoặc Edge để học trên máy. `docs/media` chứa 31 tệp MP3 và bảy phần PDF. Mỗi bài tự mở đúng tệp nghe, trang bài tập và trang đáp án. Nút **Tài liệu của tôi** cho phép dùng PDF hoặc MP3 cá nhân thay cho bản mặc định.
 
-Website có 10 chương, 30 bài nhỏ và 1.301 mục từ vựng theo bài. Mốc trang bài tập và đáp án theo mục lục bản scan. Mục **Độ bao phủ** hiển thị mục từ nguồn sách theo các bảng đã rà, mục bổ sung và mục nâng cao tự biên soạn.
+Website có 10 chương, 30 bài nhỏ và 2.939 mục từ vựng theo bài. Mốc trang bài tập và đáp án theo mục lục bản scan. Mục **Độ bao phủ** hiển thị mục từ nguồn sách theo các bảng đã rà, mục bổ sung và mục nâng cao tự biên soạn.
 
 **Đọc hiểu** mở các trang scan gốc của từng bài, gồm các phần điền từ, đọc tài liệu và đọc đoạn ngắn. Phần nhận dạng chữ phồn thể có thể sao chép để tra. Trình duyệt có hỗ trợ dịch trên thiết bị có thể hiện bản dịch tiếng Việt bên cạnh trang scan. Nút **Mở Google Dịch** dùng được khi dịch tại chỗ không khả dụng. Thanh tra Trung–Việt có ở đầu mỗi bài.
 

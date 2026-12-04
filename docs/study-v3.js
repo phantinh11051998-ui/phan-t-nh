@@ -22,7 +22,13 @@ function initializeStudy() {
     if (row.startsWith("@")) {
       const [id, page, status] = row.slice(1).split("|");
       const item = lessons.find((lesson) => lesson.id === id);
-      entry = item.glossaryAudit = { page: Number(page), partial:status==="partial", headwords: [], phrases: new Map(), additions: new Map() };
+      entry = item.glossaryAudit = { page: Number(page), partial:status==="partial", headwords: [], headwordPages:new Map(), phrases: new Map(), additions: new Map() };
+    } else if (row.startsWith(">")) {
+      const [page, terms] = row.slice(1).split("|");
+      for (const term of terms.split("、")) {
+        entry.headwords.push(term);
+        if (!entry.headwordPages.has(term)) entry.headwordPages.set(term, Number(page));
+      }
     } else if (row.startsWith("+")) {
       const [page, phrases] = row.slice(1).split("|");
       for (const term of phrases.split("、")) entry.phrases.set(term, Number(page));
@@ -37,7 +43,7 @@ function initializeStudy() {
   for (const item of lessons) {
     const audit = item.glossaryAudit;
     if (audit) {
-      const entries = new Map([...new Set(audit.headwords)].map((zh) => [zh, { page:audit.page, phrase:false }]));
+      const entries = new Map([...new Set(audit.headwords)].map((zh) => [zh, { page:audit.headwordPages.get(zh) ?? audit.page, phrase:false }]));
       for (const [zh, page] of audit.phrases) entries.set(zh, { page, phrase:true });
       audit.missing = [];
       audit.duplicates = audit.headwords.length - new Set(audit.headwords).size;

@@ -105,7 +105,8 @@ const { chromium } = require(process.env.B2_PLAYWRIGHT || "playwright");
     assert.equal(rows.length,30);
     assert.ok(rows.every(r=>r.questions>=30&&r.phrases>0));
     assert.equal(rows.find(r=>r.lesson==="2-1").target,82);
-    assert.ok(rows.filter(r=>r.target!==null).every(r=>r.target===r.book&&r.missing.length===0));
+    assert.ok(rows.every(r=>r.target>0&&r.target===r.book&&r.missing.length===0&&r.profiles>=1));
+    assert.equal(await page.evaluate(()=>allWords.get("4-3:露天").page),102);
     const routes={ vocab:"#search",course:".course-lines",read:"#source-page",phrases:".phrase-list",contrast:".comparison-list",grammar:"#grammar-copy",typing:"#typing-form",cloze:"#cloze-form",flash:"#flash-count",quiz:"#book-quiz-form",review:"[data-round]",listen:"#track-player",book:"#content .panel" };
     for (const row of rows) {
       for (const [mode,selector] of Object.entries(routes)){

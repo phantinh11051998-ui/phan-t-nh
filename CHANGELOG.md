@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0 · Giai đoạn 2
+
+- Nhập bảng từ chủ đề Bài 4.1 đến 10.3 và dẫn đúng trang cho bảng nhiều trang.
+- Bổ sung hai ví dụ song ngữ cho 29 hồ sơ từ và cụm.
+- Cập nhật báo cáo 30 bài và kiểm tra dữ liệu danh mục trong Chrome.
+
 ## 3.0 · Giai đoạn 1
 
 - Thêm bài khóa song ngữ, ngữ pháp, bảng từ gần nghĩa và các chức năng học cho 30 bài.
